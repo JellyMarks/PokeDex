@@ -6,6 +6,13 @@ import (
 	"os"
 )
 
+// Struct type that describes a command
+type cliCommand struct {
+	name        string
+	description string
+	callback    func() error
+}
+
 func cleanInput(text string) []string {
 	var result [] string
 	lowered := strings.ToLower(text)
@@ -13,13 +20,43 @@ func cleanInput(text string) []string {
 	return result
 }
 
+func getCommands() map[string]cliCommand {
+	// A map of supported commands
+	command := map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Displays a help meessage",
+			callback:    commandHelp,
+		},
+	}
+	return command
+}
+
 func startRepl() {
+	commands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
 		userInput := scanner.Text()
 		words := cleanInput(userInput)
-		fmt.Printf("Your command was: %s\n", words[0])
+		if len(words) == 0 {
+			continue
+		}
+		userCom := words[0]
+		com, ok := commands[userCom] 
+		if ok {
+			err := com.callback()
+			if err != nil {
+				fmt.Println(err)
+			}
+		} else {
+			fmt.Println("Unknown command")
+		}
 	}
 }
