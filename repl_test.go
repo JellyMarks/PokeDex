@@ -1,23 +1,24 @@
 package main
+
 import (
 	"testing"
 )
 
 func TestCleanInput(t *testing.T) {
 	cases := []struct {
-		got    string
+		got  string
 		want []string
 	}{
 		{
-			got:    "  hello  world  ",
+			got:  "  hello  world  ",
 			want: []string{"hello", "world"},
 		},
 		{
-			got:    "  Hello  worlD",
+			got:  "  Hello  worlD",
 			want: []string{"hello", "world"},
 		},
 		{
-			got:    "HELLO  WORLD  ",
+			got:  "HELLO  WORLD  ",
 			want: []string{"hello", "world"},
 		},
 	}
@@ -41,5 +42,5 @@ func TestCleanInput(t *testing.T) {
 				break
 			}
 		}
-	}	
+	}
 }

@@ -1,9 +1,10 @@
 package main
+
 import (
-	"strings"
-	"fmt"
 	"bufio"
+	"fmt"
 	"os"
+	"strings"
 )
 
 // Struct type that describes a command
@@ -16,7 +17,7 @@ type cliCommand struct {
 type config struct {
 	commands map[string]cliCommand
 	Next     *string
-	Previous *string 
+	Previous *string
 }
 
 func NewConfig() *config {
@@ -26,7 +27,7 @@ func NewConfig() *config {
 }
 
 func cleanInput(text string) []string {
-	var result [] string
+	var result []string
 	lowered := strings.ToLower(text)
 	result = strings.Fields(lowered)
 	return result
@@ -70,7 +71,7 @@ func startRepl(cfg *config) {
 			continue
 		}
 		userCom := words[0]
-		com, ok := cfg.commands[userCom] 
+		com, ok := cfg.commands[userCom]
 		if ok {
 			err := com.callback(cfg)
 			if err != nil {
