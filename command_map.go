@@ -1,10 +1,7 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 )
 
 type Pokelocale struct {
@@ -18,28 +15,15 @@ type Pokelocale struct {
 }
 
 func commandMap(cfg *config) error {
-	url := "https://pokeapi.co/api/v2/location-area/"
-
-	if cfg.Next != nil {
-		url = *cfg.Next
-	}
-
-	req, _ := http.NewRequest("GET", url, nil)
-
-	res, _ := http.DefaultClient.Do(req)
-
-	defer res.Body.Close()
-	body, _ := io.ReadAll(res.Body)
-
-	var pokelocales Pokelocale
-	if err := json.Unmarshal(body, &pokelocales); err != nil {
+	reslocations, err := cfg.pokeapiClient.ListLocations(cfg.Next)
+	if err != nil {
 		return err
 	}
 
-	cfg.Next = pokelocales.Next
-	cfg.Previous = pokelocales.Previous
+	cfg.Next = reslocations.Next
+	cfg.Previous = reslocations.Previous
 
-	for _, r := range pokelocales.Results {
+	for _, r := range reslocations.Results {
 		fmt.Println(r.Name)
 	}
 
@@ -47,33 +31,20 @@ func commandMap(cfg *config) error {
 }
 
 func commandMapb(cfg *config) error {
-	url := "https://pokeapi.co/api/v2/location-area/"
-
 	if cfg.Previous == nil {
 		fmt.Println("you're on the first page")
 		return nil
 	}
 
-	if cfg.Previous != nil {
-		url = *cfg.Previous
-	}
-
-	req, _ := http.NewRequest("GET", url, nil)
-
-	res, _ := http.DefaultClient.Do(req)
-
-	defer res.Body.Close()
-	body, _ := io.ReadAll(res.Body)
-
-	var pokelocales Pokelocale
-	if err := json.Unmarshal(body, &pokelocales); err != nil {
+	reslocations, err := cfg.pokeapiClient.ListLocations(cfg.Previous)
+	if err != nil {
 		return err
 	}
 
-	cfg.Next = pokelocales.Next
-	cfg.Previous = pokelocales.Previous
+	cfg.Next = reslocations.Next
+	cfg.Previous = reslocations.Previous
 
-	for _, r := range pokelocales.Results {
+	for _, r := range reslocations.Results {
 		fmt.Println(r.Name)
 	}
 

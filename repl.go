@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"github.com/JellyMarks/PokeDex/internal/pokeapi"
+	"time"
 )
 
 // Struct type that describes a command
@@ -15,6 +17,7 @@ type cliCommand struct {
 }
 
 type config struct {
+	pokeapiClient pokeapi.Client
 	commands map[string]cliCommand
 	Next     *string
 	Previous *string
@@ -22,7 +25,8 @@ type config struct {
 
 func NewConfig() *config {
 	return &config{
-		commands: getCommands(),
+		pokeapiClient: pokeapi.NewClient(5*time.Second, 5*time.Minute),
+		commands:      getCommands(),
 	}
 }
 
