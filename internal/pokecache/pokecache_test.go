@@ -3,10 +3,13 @@ package pokecache
 import (
 	"bytes"
 	"testing"
+	"time"
 )
 
+const interval = 20 * time.Millisecond
+
 func TestAddGet(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(interval)
 	cases := []struct {
 		key string
 		val []byte
@@ -38,7 +41,7 @@ func TestAddGet(t *testing.T) {
 }
 
 func TestAddUpdate(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(interval)
 	cache.Add("https://theone.com", []byte("first"))
 	cache.Add("https://theone.com", []byte("second"))
 	cache.Add("https://theone.com", []byte("third"))
@@ -53,7 +56,7 @@ func TestAddUpdate(t *testing.T) {
 }
 
 func TestGetNoKey(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(interval)
 	cases := []struct {
 			key string
 		val []byte
@@ -73,5 +76,23 @@ func TestGetNoKey(t *testing.T) {
 		if got != nil {
 			t.Errorf("Expected nil value, got %v", got)
 		}
+	}
+}
+
+func TestReapLoop(t *testing.T) {
+	cache := NewCache(interval)
+	cache.Add("https://thereaping.com", []byte("delete"))
+	actual, ok := cache.Get("https://thereaping.com")
+	if !ok {
+		t.Errorf("Expected to find %v", []byte("delete"))
+		return
+	}
+	if !bytes.Equal(actual, []byte("delete")) {
+		t.Errorf("for %v expected %s, got %s", "https://thereaping.com", []byte("delete"), actual)
+	}
+	time.Sleep(5 * interval)
+	_, ok = cache.Get("https://thereaping.com")
+	if ok {
+		t.Errorf("Didn't expect to find %v", []byte("delete"))
 	}
 }
