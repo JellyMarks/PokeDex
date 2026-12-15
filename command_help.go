@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-func commandHelp(*config) error {
+func commandHelp(*config, []string) error {
 	commands := getCommands()
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")

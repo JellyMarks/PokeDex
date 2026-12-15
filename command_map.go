@@ -4,17 +4,7 @@ import (
 	"fmt"
 )
 
-type Pokelocale struct {
-	Count    int     `json:"count"`
-	Next     *string `json:"next"`
-	Previous *string `json:"previous"`
-	Results  []struct {
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	} `json:"results"`
-}
-
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, deets []string) error {
 	reslocations, err := cfg.pokeapiClient.ListLocations(cfg.Next)
 	if err != nil {
 		return err
@@ -30,7 +20,7 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, deets []string) error {
 	if cfg.Previous == nil {
 		fmt.Println("you're on the first page")
 		return nil
