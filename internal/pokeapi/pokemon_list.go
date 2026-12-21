@@ -14,6 +14,13 @@ type Pokeman struct {
 	} `json:"pokemon_encounters"`
 }
 
+type Pokedex struct {
+	Name   string `json:"name"`
+	XP 	   int    `json:"base_experience"`
+	Height int    `json:"height"`
+	Weight int    `json:"weight"`
+}
+
 func (c *Client) ListPokemon(pageURL string) (Pokeman, error) {
 	d, ok := c.cache.Get(pageURL)
 	if ok {
@@ -45,4 +52,37 @@ func (c *Client) ListPokemon(pageURL string) (Pokeman, error) {
 	}
 
 	return Pokeman{}, errors.New("location not found...")
+}
+
+func (c *Client) CatchPokemon(pageURL string) (Pokedex, error) {
+	d, ok := c.cache.Get(pageURL)
+	if ok {
+		var catchem Pokedex
+		if err := json.Unmarshal(d, &catchem); err != nil {
+			return Pokedex{}, err
+		}
+		return catchem, nil
+	}
+
+	res, err := c.httpClient.Get(pageURL)
+	if err != nil {
+		return Pokedex{}, err
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode >= 200 && res.StatusCode < 300 {
+		body, err := io.ReadAll(res.Body)
+		if err != nil {
+			return Pokedex{}, err
+		}
+
+		var catchem Pokedex
+		if err := json.Unmarshal(body, &catchem); err != nil {
+			return Pokedex{}, err
+		}
+		c.cache.Add(pageURL, body)
+		return catchem, nil
+	}
+
+	return Pokedex{}, errors.New("pokemon not found...")
 }

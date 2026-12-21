@@ -21,12 +21,14 @@ type config struct {
 	commands map[string]cliCommand
 	Next     *string
 	Previous *string
+	pokedex map[string]pokeapi.Pokedex
 }
 
 func NewConfig() *config {
 	return &config{
 		pokeapiClient: pokeapi.NewClient(5*time.Second, 5*time.Minute),
 		commands:      getCommands(),
+		pokedex: make(map[string]pokeapi.Pokedex),
 	}
 }
 
@@ -64,6 +66,11 @@ func getCommands() map[string]cliCommand {
 			name:        "explore",
 			description: "Displays the names of the possible Pokemon found at the given location",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Attempts to catch the given pokemon",
+			callback:    commandCatch,
 		},
 	}
 	return command
