@@ -19,6 +19,17 @@ type Pokedex struct {
 	XP 	   int    `json:"base_experience"`
 	Height int    `json:"height"`
 	Weight int    `json:"weight"`
+	Stats  []struct {
+		Val   int `json:"base_stat"`
+		Label struct {
+			Name string `json:"name"`
+		} `json:"stat"`
+	} `json:"stats"`
+	Types []struct {
+		Label struct {
+			Name string `json:"name"`
+		} `json:"type"`
+	} `json:"types"`
 }
 
 func (c *Client) ListPokemon(pageURL string) (Pokeman, error) {
